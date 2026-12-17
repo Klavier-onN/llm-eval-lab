@@ -1,9 +1,11 @@
 """Blind pair sampling, order-balanced judging, and held-out calibration."""
 
 import argparse
+import hashlib
 import json
 import os
 import random
+import time
 from pathlib import Path
 
 import numpy as np
@@ -32,11 +34,15 @@ def prepare(rows, candidate, baseline, n):
     if left.keys() != right.keys() or not 0 < n <= len(left):
         raise ValueError("Need complete trace pairs and a valid sample size")
     rng = random.Random(2026)
-    for tid in rng.sample(sorted(left), n):
+    sample = rng.sample(sorted(left), n)
+    positions = [True, False] * ((n + 1) // 2)
+    for offset, part in ((0, positions[: n // 2]), (n // 2, positions[n // 2 : n])):
+        rng.shuffle(part)
+        positions[offset : offset + len(part)] = part
+    for tid, first in zip(sample, positions):
         a, b = left[tid], right[tid]
         if any(a[k] != b[k] for k in ("prompt", "expected_answer")):
             raise ValueError("Mismatched task")
-        first = rng.choice([True, False])
         yield (
             {
                 "task_id": tid,
@@ -106,6 +112,8 @@ def main():
     parser.add_argument("--candidate", default="steps")
     parser.add_argument("--baseline", default="direct")
     parser.add_argument("--n", type=int, default=60)
+    parser.add_argument("--labels", type=Path, help="Human labels exported by the review page")
+    parser.add_argument("--limit", type=int, help="Judge only the first N pairs")
     args = parser.parse_args()
     root = args.dir
     root.mkdir(exist_ok=True, parents=True)
@@ -124,34 +132,92 @@ def main():
     if len(done) != len(results) or not done.keys() <= slots.keys():
         raise ValueError("Invalid vote IDs")
     if args.action == "judge":
+        if args.limit is not None and not 1 <= args.limit <= len(pairs):
+            parser.error("--limit must be between 1 and the review set size")
+        pairs = pairs[: args.limit]
         from openai import OpenAI
 
         client = OpenAI(
-            api_key=os.environ["GLM_API_KEY"], base_url="https://open.bigmodel.cn/api/paas/v4"
+            api_key=os.environ["GLM_API_KEY"].strip(),
+            base_url="https://open.bigmodel.cn/api/paas/v4",
+            timeout=60,
+            max_retries=0,
         )
+        checkpoint = root / "requests.jsonl"
+        history = load_jsonl(checkpoint) if checkpoint.exists() else []
+        cache = {r["digest"]: r["reply"] for r in history}
 
         def ask(content):
-            return (
-                client.chat.completions.create(
-                    model="glm-4.7-flash",
-                    temperature=0,
-                    extra_body={"thinking": {"type": "disabled"}},
-                    response_format={"type": "json_object"},
-                    messages=[
-                        {"role": "system", "content": RUBRIC},
-                        {"role": "user", "content": content},
-                    ],
-                )
-                .choices[0]
-                .message.content
-            )
+            digest = hashlib.sha256((tid + order[0] + RUBRIC + content).encode()).hexdigest()
+            position = order.pop(0)
+            if digest in cache:
+                return cache[digest]
+            for attempt in range(121):
+                try:
+                    resp = client.chat.completions.create(
+                        model="glm-4.7-flash",
+                        temperature=0,
+                        extra_body={"thinking": {"type": "disabled"}},
+                        response_format={"type": "json_object"},
+                        messages=[
+                            {"role": "system", "content": RUBRIC},
+                            {"role": "user", "content": content},
+                        ],
+                    )
+                except Exception as exc:
+                    status = getattr(exc, "status_code", 0)
+                    if (
+                        status in (408, 429, 500, 502, 503, 504)
+                        or type(exc).__name__ in ("APIConnectionError", "APITimeoutError")
+                    ) and attempt < 120:
+                        if attempt % 5 == 0:
+                            print(
+                                f"Retrying HTTP {status}, code {getattr(exc, 'code', None)}",
+                                flush=True,
+                            )
+                        time.sleep(min(30, 5 * (attempt + 1)))
+                        continue
+                    raise
+                model = getattr(resp, "model", "glm-4.7-flash")
+                if model.lower() != "glm-4.7-flash":
+                    raise ValueError("Unexpected judge model")
+                reply = resp.choices[0].message.content
+                try:
+                    winner = json.loads(reply)["winner"]
+                except (ValueError, KeyError, TypeError):
+                    winner = None
+                if winner not in ("A", "B", "tie"):
+                    if attempt < 2:
+                        continue
+                    raise ValueError("Invalid judge output")
+                record = {
+                    "task_id": tid,
+                    "order": position,
+                    "model": model,
+                    "request_id": getattr(resp, "id", None),
+                    "digest": digest,
+                    "reply": reply,
+                }
+                with checkpoint.open("a", encoding="utf-8") as f:
+                    print(json.dumps(record), file=f)
+                return reply
 
         with votes.open("a", encoding="utf-8") as f:
-            for pair in pairs:
+            for i, pair in enumerate(pairs, 1):
                 tid = pair["task_id"]
                 if tid not in done:
+                    order = ["ab", "ba"]
                     print(json.dumps(judge_pair(pair, slots[tid], ask)), file=f, flush=True)
+                    print(f"{i}/{len(pairs)} pairs completed", flush=True)
         return
+    if args.labels:
+        labeled = load_jsonl(args.labels)
+        if len(labeled) != len(pairs) or any(
+            any(p[k] != r.get(k) for k in ("task_id", "question", "reference", "A", "B"))
+            for p, r in zip(pairs, labeled)
+        ):
+            raise ValueError("Labels do not match this blind review")
+        pairs = labeled
     if done.keys() != slots.keys() or any(
         p["human_winner"] not in ("A", "B", "tie") for p in pairs
     ):

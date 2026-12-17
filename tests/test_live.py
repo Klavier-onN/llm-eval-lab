@@ -148,11 +148,11 @@ def test_blind_review_cli(tmp_path, monkeypatch):
     ]
     traces.write_text("".join(json.dumps(row) + "\n" for row in pairs))
 
-    def run(action):
+    def run(action, *extra):
         monkeypatch.setattr(
             sys,
             "argv",
-            ["judge", action, "--dir", str(tmp_path), "--traces", str(traces), "--n", "8"],
+            ["judge", action, "--dir", str(tmp_path), "--traces", str(traces), "--n", "8", *extra],
         )
         main()
 
@@ -171,6 +171,8 @@ def test_blind_review_cli(tmp_path, monkeypatch):
     client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
     monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(OpenAI=lambda **kw: client))
     monkeypatch.setenv("GLM_API_KEY", "dummy")
+    run("judge", "--limit", "3")
+    assert len(load_jsonl(tmp_path / "votes.jsonl")) == 3
     run("judge")
     run("judge")
     assert len(load_jsonl(tmp_path / "votes.jsonl")) == 8
@@ -182,3 +184,126 @@ def test_blind_review_cli(tmp_path, monkeypatch):
     run("audit")
     result = json.loads((tmp_path / "summary.json").read_text())
     assert result["position_flip_rate"] == 0 and result["kappa"] == 1
+
+
+def test_rotating_flash_resume():
+    from scripts.run_flash import MODEL, pending
+
+    tasks = [{"task_id": str(i), "prompt": str(i), "expected_answer": "3"} for i in range(3)]
+    first = list(pending(tasks, [], 1))
+    assert [name for _, name in first] == ["direct", "steps", "verify"]
+    previous = [
+        {**t, "model_name": MODEL, "system_id": name, "prompt_version": name} for t, name in first
+    ]
+    assert [name for _, name in pending(tasks, previous, 3)] == [
+        "steps",
+        "verify",
+        "direct",
+        "verify",
+        "direct",
+        "steps",
+    ]
+    with pytest.raises(ValueError):
+        list(pending(tasks, previous * 2, 3))
+
+
+def test_batch_protocol():
+    from scripts.batch_flash import extract, payload, schedule
+    from scripts.report_batches import gather, stats
+    from scripts.run_flash import MODEL, PROMPTS
+
+    tasks = [
+        {
+            "task_id": str(i),
+            "prompt": str(i),
+            "expected_answer": "2",
+            "category": "gsm8k",
+            "required_keys": ["answer"],
+        }
+        for i in range(200)
+    ]
+    meta = {
+        "model_name": MODEL,
+        "response_model": MODEL,
+        "latency_ms": 100,
+        "input_tokens": 3,
+        "output_tokens": 2,
+    }
+    singles = [
+        {
+            **meta,
+            **task,
+            **score(task, '{"answer":2}'),
+            "system_id": name,
+            "prompt_version": name,
+            "request_id": name + task["task_id"],
+        }
+        for task in tasks[:30]
+        for name in PROMPTS
+    ]
+    calls = [
+        {
+            **meta,
+            "request_id": f"batch-{i}-{v}",
+            "messages": payload(group, v),
+            "batch": i,
+            "system_id": v,
+            "raw_response": json.dumps({t["task_id"]: {"answer": 2} for t in reversed(group)}),
+        }
+        for i, v, group in schedule(tasks)
+    ]
+    rows = gather(tasks, singles, calls)
+    assert len(rows) == 600
+    assert stats(rows[90:], calls)["systems"][0]["correct"] == 170
+    with pytest.raises(ValueError):
+        gather(tasks, singles, calls[:-1])
+    with pytest.raises(ValueError):
+        extract("{}", tasks[:5])
+
+
+def test_judge_blocks():
+    from scripts.batch_judge import decode, jobs, messages
+
+    pairs = [
+        {
+            "task_id": str(i),
+            "question": "q",
+            "reference": "2",
+            "A": "a",
+            "B": "b",
+            "human_winner": "A",
+        }
+        for i in range(60)
+    ]
+    singles = [{"task_id": str(i // 2), "order": ("ab", "ba")[i % 2]} for i in range(19)]
+    planned = list(jobs(pairs, singles))
+    assert len(planned) == 21 and planned[0] == ("ba", [pairs[9]])
+    assert sum(len(g) for _, g in planned) == 101
+    for a, b in zip(planned[1::2], planned[2::2]):
+        assert a[1] == b[1] and len(a[1]) == 5
+        for order, group in (a, b):
+            payload = json.loads(messages(group, order)[1]["content"])
+            for p in payload.values():
+                assert (p["A"], p["B"]) == tuple(order)
+                assert "human_winner" not in p
+    with pytest.raises(ValueError):
+        decode('{"a":"A"}', ["a", "b"])
+
+
+def test_judge_metrics_ties():
+    from scripts.report_judge import metrics
+
+    rows = [
+        {
+            "candidate_slot": "B",
+            "candidate": "steps",
+            "baseline": "direct",
+            "human_winner": h,
+            "winner_ab": a,
+            "winner_ba": b,
+        }
+        for h, a, b in [("A", "A", "A"), ("B", "B", "A"), ("tie", "tie", "tie")]
+    ]
+    result = metrics(rows)
+    assert result["kappa3"] == 1 and result["flips"] == 1 and result["reverse_matches"] == 2
+    assert result["first"] == 1 and result["second"] == 3

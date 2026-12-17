@@ -29,6 +29,53 @@ PROMPTS = {
 }
 
 
+def evaluate_one(client, task, model, system_id, prompt_version, price_in_1m, price_out_1m):
+    req_keys = tuple(task.get("required_keys", ["intent", "entities", "answer"]))
+    sys_prompt = (
+        "Return strictly valid JSON with keys: "
+        f"{', '.join(req_keys)}, and a numeric field 'confidence' in [0, 1]."
+    )
+    sys_prompt += " " + PROMPTS.get(prompt_version, "")
+    t0 = time.perf_counter()
+    resp = client.chat.completions.create(
+        model=model,
+        temperature=0.0,
+        extra_body={"thinking": {"type": "disabled"}} if model == "glm-4.7-flash" else {},
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": sys_prompt},
+            {"role": "user", "content": task["prompt"]},
+        ],
+    )
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    content = resp.choices[0].message.content or ""
+
+    usage = resp.usage
+    in_tok = int(usage.prompt_tokens) if usage else 0
+    out_tok = int(usage.completion_tokens) if usage else 0
+    cost = (in_tok * price_in_1m + out_tok * price_out_1m) / 1_000_000.0
+
+    return {
+        "request_id": getattr(resp, "id", None),
+        "response_model": getattr(resp, "model", None),
+        "finish_reason": getattr(resp.choices[0], "finish_reason", None),
+        "task_id": task["task_id"],
+        "category": task.get("category", "general"),
+        "difficulty": task.get("difficulty", "medium"),
+        "system_id": system_id,
+        "model_name": model,
+        "prompt_version": prompt_version,
+        **score(task, content),
+        "system_prompt": sys_prompt,
+        "expected_answer": task.get("expected_answer"),
+        "prompt": task["prompt"],
+        "input_tokens": in_tok,
+        "output_tokens": out_tok,
+        "latency_ms": round(elapsed_ms, 1),
+        "cost_usd": round(cost, 7),
+    }
+
+
 def run_live(
     tasks_path: Path,
     out_path: Path,
@@ -67,47 +114,9 @@ def run_live(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("a", encoding="utf-8") as fh:
         for task in tasks:
-            req_keys = tuple(task.get("required_keys", ["intent", "entities", "answer"]))
-            sys_prompt = (
-                "Return strictly valid JSON with keys: "
-                f"{', '.join(req_keys)}, and a numeric field 'confidence' in [0, 1]."
+            record = evaluate_one(
+                client, task, model, system_id, prompt_version, price_in_1m, price_out_1m
             )
-            sys_prompt += " " + PROMPTS.get(prompt_version, "")
-            t0 = time.perf_counter()
-            resp = client.chat.completions.create(
-                model=model,
-                temperature=0.0,
-                extra_body={"thinking": {"type": "disabled"}} if model == "glm-4.7-flash" else {},
-                response_format={"type": "json_object"},
-                messages=[
-                    {"role": "system", "content": sys_prompt},
-                    {"role": "user", "content": task["prompt"]},
-                ],
-            )
-            elapsed_ms = (time.perf_counter() - t0) * 1000.0
-            content = resp.choices[0].message.content or ""
-
-            usage = resp.usage
-            in_tok = int(usage.prompt_tokens) if usage else 0
-            out_tok = int(usage.completion_tokens) if usage else 0
-            cost = (in_tok * price_in_1m + out_tok * price_out_1m) / 1_000_000.0
-
-            record = {
-                "task_id": task["task_id"],
-                "category": task.get("category", "general"),
-                "difficulty": task.get("difficulty", "medium"),
-                "system_id": system_id,
-                "model_name": model,
-                "prompt_version": prompt_version,
-                **score(task, content),
-                "system_prompt": sys_prompt,
-                "expected_answer": task.get("expected_answer"),
-                "prompt": task["prompt"],
-                "input_tokens": in_tok,
-                "output_tokens": out_tok,
-                "latency_ms": round(elapsed_ms, 1),
-                "cost_usd": round(cost, 7),
-            }
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
             fh.flush()
     print(f"Recorded {len(tasks)} live traces for '{system_id}' -> {out_path}")

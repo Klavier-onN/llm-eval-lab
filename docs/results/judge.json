@@ -1,0 +1,66 @@
+{
+  "n": 60,
+  "kappa": 0.5734597156398106,
+  "position_flip_rate": 0.25,
+  "heldout_raw": 0.6666666666666666,
+  "heldout_gold": 0.5666666666666667,
+  "heldout_calibrated": 0.2777777777777777,
+  "sensitivity": 1.0,
+  "specificity": 0.46153846153846156,
+  "single": {
+    "n": 10,
+    "matches": 4,
+    "kappa3": -0.17647058823529405,
+    "human": {
+      "direct": 4,
+      "tie": 1,
+      "steps": 5
+    },
+    "judge": {
+      "steps": 9,
+      "direct": 1
+    },
+    "reverse_matches": 5,
+    "flips": 1,
+    "first": 9,
+    "second": 11
+  },
+  "batch5": {
+    "n": 50,
+    "matches": 36,
+    "kappa3": 0.47129909365558903,
+    "human": {
+      "tie": 7,
+      "steps": 29,
+      "direct": 14
+    },
+    "judge": {
+      "steps": 35,
+      "tie": 7,
+      "direct": 8
+    },
+    "reverse_matches": 33,
+    "flips": 14,
+    "first": 52,
+    "second": 37
+  },
+  "all": {
+    "n": 60,
+    "matches": 40,
+    "kappa3": 0.3637327677624602,
+    "human": {
+      "direct": 18,
+      "tie": 8,
+      "steps": 34
+    },
+    "judge": {
+      "steps": 44,
+      "direct": 9,
+      "tie": 7
+    },
+    "reverse_matches": 38,
+    "flips": 15,
+    "first": 61,
+    "second": 48
+  }
+}

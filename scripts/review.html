@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GSM8K · 双回答盲审</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f1;color:#182e30;font:16px/1.6 system-ui;margin:0}main{max-width:1060px;margin:auto;padding:28px 20px}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px;margin:0}h2{font-size:16px;margin:0 0 8px}button,label{font:inherit;cursor:pointer;border:1px solid #c7d1ce;background:white;color:inherit;border-radius:9px;padding:8px 14px}button:hover,label:hover{border-color:#127468}button:disabled{opacity:.4;cursor:default}.on,#save{color:white;background:#08675d;border-color:#08675d}article{background:white;border:1px solid #dde3df;border-radius:14px;padding:20px;margin-top:14px;overflow-wrap:anywhere}pre{font:15px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}strong{color:#08675d}progress{width:100%;accent-color:#08675d;height:10px}p{margin:6px 0}.small,summary{font-size:14px;color:#48605f}nav{margin:18px 0}#choices{display:flex;gap:10px;justify-content:center;margin:20px auto}#choices button{font-weight:600;flex:1;padding:13px 6px}summary{cursor:pointer}#grid{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}#grid button{padding:4px;width:42px;font-size:14px}#grid .done{background:#d6ebe4}#grid .current{outline:2px solid #08675d}footer{margin-top:18px}#notice{color:#8b470b}#ref{background:#e2f3ec;padding:1px 8px;border-radius:4px}@media(max-width:650px){section{grid-template-columns:1fr;gap:0}main{padding:14px}article{padding:14px}}
+</style>
+<main>
+<header><h1>GSM8K · 双回答盲审</h1><strong id="count"></strong></header>
+<progress id="progress"></progress>
+<p class="small">先比较数值是否正确，再看 JSON 是否有效并包含 answer，最后检查计算过程。证据相当就选平局。忽略篇幅、位置和自报置信度。</p>
+<details><summary>标注示例与边界情况</summary>
+<p>数值等价算正确，例如 12 和 12.0。若只有一个答案正确，选它。若两边都正确、格式合格且没有明显推理错误，可以判平局。单纯多写步骤不加分。若某一方算式明显错误，另一方无此问题，优先后者。两边都错且无可靠差异，也判平局。遇到疑问先跳过再复查。</p></details>
+<nav><button id="prev">← 上一题</button><b id="num"></b><button id="next">下一题 →</button><button id="skip">下一个未标</button><button id="clear">清除此题</button></nav>
+<article><h2>题目</h2><p id="question"></p><strong>参考答案 <span id="ref"></span></strong></article>
+<section><article><h2>回答 A</h2><pre id="a"></pre></article><article><h2>回答 B</h2><pre id="b"></pre></article></section>
+<div id="choices"><button data-v="A">1 · A 更好</button><button data-v="tie">2 · 平局</button><button data-v="B">3 · B 更好</button></div>
+<p class="small">选择后停留在当前题，按 → 前进。可用数字键 1、2、3 评分。绿色题号表示已标。</p>
+<details><summary>题号导航</summary><div id="grid"></div></details>
+<footer><button id="save">导出标注</button><label>导入进度<input id="load" type="file" accept=".jsonl" hidden></label><span id="status" class="small"></span></footer>
+<p class="small">仅保存在本机当前浏览器中。中途可导出备份，完成后请导出并把 human_labels.jsonl 交给评测者。</p><p id="notice" role="status"></p>
+</main>
+<script>
+const rows=__PAIRS__,key="blind-__HASH__",$=s=>document.getElementById(s),valid=["A","tie","B"],n=rows.length;
+let labels=Array(n).fill(null),i=0;
+function restore(items){
+ if(items.length!==n||items.some((r,k)=>!["task_id","question","reference","A","B"].every(f=>rows[k][f]===r[f])||![null,...valid].includes(r.human_winner)))throw Error();
+ labels=items.map(r=>r.human_winner);i=Math.max(0,labels.indexOf(null));
+}
+const output=()=>rows.map((r,k)=>({...r,human_winner:labels[k]}));
+try{let data=localStorage.getItem(key);if(data)restore(JSON.parse(data))}catch{$("notice").textContent="无法读取本地进度，请导入备份。"}
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(output()));$("status").textContent="已在本机保存"}catch{$("notice").textContent="浏览器不允许自动保存，请及时导出备份。"}
+}
+function pretty(raw){try{return JSON.stringify(JSON.parse(raw),null,2)}catch{return raw}}
+function show(k){
+ i=Math.max(0,Math.min(n-1,k));const r=rows[i],done=labels.filter(Boolean).length;
+ $("num").textContent=(i+1)+" / "+n;$("count").textContent="已标 "+done+" / "+n;
+ $("progress").max=n;$("progress").value=done;$("question").textContent=r.question;$("ref").textContent=r.reference;
+ $("a").textContent=pretty(r.A);$("b").textContent=pretty(r.B);
+ $("prev").disabled=i===0;$("next").disabled=i===n-1;$("skip").disabled=done===n;
+ $("save").textContent=done===n?"导出完整标注":"导出进度";
+ for(const b of document.querySelectorAll("[data-v]")){b.classList.toggle("on",labels[i]===b.dataset.v);b.setAttribute("aria-pressed",labels[i]===b.dataset.v)}
+ $("grid").replaceChildren(...labels.map((v,j)=>{let b=document.createElement("button");b.textContent=j+1;b.className=(v?"done ":"")+(i===j?"current":"");b.onclick=()=>show(j);return b}))
+}
+function choose(v){labels[i]=v;persist();show(i)}
+for(const b of document.querySelectorAll("[data-v]"))b.onclick=()=>choose(b.dataset.v);
+$("prev").onclick=()=>show(i-1);$("next").onclick=()=>show(i+1);$("clear").onclick=()=>choose(null);
+$("skip").onclick=()=>{for(let j=1;j<=n;j++)if(!labels[(i+j)%n])return show((i+j)%n)};
+document.onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;if(["1","2","3"].includes(e.key))choose(valid[Number(e.key)-1]);if(e.key==="ArrowRight")show(i+1);if(e.key==="ArrowLeft")show(i-1)};
+$("save").onclick=()=>{const a=document.createElement("a");a.download=labels.includes(null)?"review_progress.jsonl":"human_labels.jsonl";a.href=URL.createObjectURL(new Blob([output().map(r=>JSON.stringify(r)).join("\n")+"\n"],{type:"application/x-ndjson"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+$("load").onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const data=(await f.text()).trim().split(/\r?\n/).map(line=>JSON.parse(line));if(labels.some(Boolean)&&!confirm("用备份替换当前进度？"))return;restore(data);persist();show(i)}catch{alert("文件与本轮样本不匹配，请选择本页导出的 JSONL 文件。")}finally{e.target.value=""}};
+show(i);
+</script></html>
