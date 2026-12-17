@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-eval-lab"
+version = "0.1.0"
+description = "Statistical LLM & Agent evaluation engine: paired significance, MDE, Judge bias calibration, and cost-quality cascade routing."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "duckdb>=0.9",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.30"]
+live = ["openai>=1.30"]
+dev = ["pytest>=7.4", "ruff>=0.1", "streamlit>=1.30"]
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

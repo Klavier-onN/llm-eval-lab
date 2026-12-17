@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>LLM / Agent 统计评测与成本路由决策报告</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", Arial, sans-serif;
+           max-width: 920px; margin: 28px auto; padding: 0 20px; color: #1f2937; line-height: 1.55; }
+    h1 { font-size: 24px; margin-bottom: 6px; color: #111827; }
+    h2 { font-size: 17px; margin-top: 28px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+    .meta { color: #6b7280; font-size: 13px; margin-bottom: 18px; }
+    .callout { background: #f0fdf4; border-left: 4px solid #059669; padding: 12px 16px; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+    th { background: #f9fafb; font-weight: 600; }
+    .chart { margin: 16px 0; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; background: #fff; }
+  </style>
+</head>
+<body>
+  <h1>LLM / Agent 统计评测与成本路由决策报告</h1>
+  <div class="meta">数据来源：data/demo/traces.jsonl · 配对 MDE (80% 功效)：±7.85pp</div>
+
+  <div class="callout">
+    <strong>核心决策结论：</strong>在保证保留 <strong>97.5%</strong> 前沿模型准确率的前提下，
+    使用 Schema + 置信度级联路由（τ = 0.80，仅升级 46.8% 请求）可将每千次调用成本降至
+    <strong>$1.64</strong>，较全量前沿模型节省 <strong>48.6%</strong>。
+  </div>
+
+  <h2>1. 系统总览（DuckDB SQL 口径）</h2>
+  <table>
+    <thead><tr><th>System</th><th>Accuracy</th><th>Schema Pass</th><th>Latency P50 / P95</th><th>Cost / 1k</th></tr></thead>
+    <tbody><tr><td><strong>frontier-structured</strong> ★ Pareto</td><td>89.2%</td><td>98.8%</td><td>1402 / 2606 ms</td><td>$3.19</td></tr><tr><td><strong>mid-structured</strong> ★ Pareto</td><td>83.8%</td><td>96.8%</td><td>945 / 1785 ms</td><td>$0.56</td></tr><tr><td><strong>small-schema-v2</strong> ★ Pareto</td><td>71.0%</td><td>90.0%</td><td>529 / 899 ms</td><td>$0.16</td></tr><tr><td><strong>small-zero-shot</strong> ★ Pareto</td><td>66.8%</td><td>87.5%</td><td>475 / 794 ms</td><td>$0.13</td></tr><tr><td><strong>small-cot</strong></td><td>66.5%</td><td>84.8%</td><td>840 / 1544 ms</td><td>$0.25</td></tr></tbody>
+  </table>
+
+  <h2>2. 配对显著性与多重比较（McNemar + Bootstrap + Holm）</h2>
+  <table>
+    <thead><tr><th>Candidate vs Baseline</th><th>Lift</th><th>95% Bootstrap CI</th><th>Wins / Losses</th><th>Holm p</th><th>Sig?</th></tr></thead>
+    <tbody><tr><td>frontier-structured</td><td>+22.50pp</td><td>[+17.74, +27.75]</td><td>110 / 20</td><td>1.197e-15</td><td><strong>Yes</strong></td></tr><tr><td>mid-structured</td><td>+17.00pp</td><td>[+12.00, +22.00]</td><td>92 / 24</td><td>4.255e-10</td><td><strong>Yes</strong></td></tr><tr><td>small-schema-v2</td><td>+4.25pp</td><td>[-1.25, +9.50]</td><td>72 / 55</td><td>0.3108</td><td><strong>No</strong></td></tr><tr><td>small-cot</td><td>-0.25pp</td><td>[-5.75, +5.50]</td><td>64 / 65</td><td>1</td><td><strong>No</strong></td></tr></tbody>
+  </table>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 254" width="100%" role="img" aria-label="Paired accuracy lift vs baseline (95% Bootstrap CI)" style="max-width:740px;font-family:'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"><rect width="740" height="254" fill="#ffffff"/><text x="20" y="24" font-size="13.5" font-weight="700" fill="#111827">Paired Accuracy Lift vs Baseline (pp, 95% Bootstrap CI)</text><text x="20" y="40" font-size="10.5" fill="#6b7280">Shaded band = ±7.8pp MDE (80% power) · Green = significant after Holm</text><rect x="202.2" y="46" width="174.4" height="172" fill="#f3f4f6"/><line x1="289.4" y1="46" x2="289.4" y2="218" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 3"/><text x="168" y="76.0" text-anchor="end" font-size="11.5" fill="#1f2937">frontier-structured</text><line x1="486.6" y1="72.0" x2="597.8" y2="72.0" stroke="#059669" stroke-width="2.6"/><circle cx="539.4" cy="72.0" r="4.5" fill="#059669"/><text x="630" y="76.0" font-size="10.5" fill="#059669">+22.5pp (p=1.2e-15)</text><text x="168" y="116.0" text-anchor="end" font-size="11.5" fill="#1f2937">mid-structured</text><line x1="422.8" y1="112.0" x2="533.9" y2="112.0" stroke="#059669" stroke-width="2.6"/><circle cx="478.3" cy="112.0" r="4.5" fill="#059669"/><text x="630" y="116.0" font-size="10.5" fill="#059669">+17.0pp (p=4.25e-10)</text><text x="168" y="156.0" text-anchor="end" font-size="11.5" fill="#1f2937">small-schema-v2</text><line x1="275.5" y1="152.0" x2="395.0" y2="152.0" stroke="#6b7280" stroke-width="2.6"/><circle cx="336.6" cy="152.0" r="4.5" fill="#6b7280"/><text x="630" y="156.0" font-size="10.5" fill="#6b7280">+4.2pp (p=0.311)</text><text x="168" y="196.0" text-anchor="end" font-size="11.5" fill="#1f2937">small-cot</text><line x1="225.5" y1="192.0" x2="350.5" y2="192.0" stroke="#6b7280" stroke-width="2.6"/><circle cx="286.6" cy="192.0" r="4.5" fill="#6b7280"/><text x="630" y="196.0" font-size="10.5" fill="#6b7280">-0.2pp (p=1)</text><text x="180.0" y="240" text-anchor="middle" font-size="10" fill="#6b7280">-9.8pp</text><text x="289.4" y="240" text-anchor="middle" font-size="10" fill="#6b7280">+0.0pp</text><text x="620.0" y="240" text-anchor="middle" font-size="10" fill="#6b7280">+29.8pp</text></svg></div>
+
+  <h2>3. LLM-as-a-Judge 偏差审计与 Rogan-Gladen 校准</h2>
+  <p>在 120 条人工金标上，Judge 原始通过率为 <strong>79.2%</strong>
+     （高估真实金标 75.0%），Cohen's κ = <strong>0.69</strong>，
+     A/B 顺序互换位置翻转率为 <strong>7.5%</strong>。
+     经 Rogan-Gladen 校正后估计值为 <strong>75.0%</strong>
+     （95% CI [66.7%, 82.5%]）。</p>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 210" width="100%" role="img" aria-label="LLM-as-a-Judge bias calibration vs human gold" style="max-width:740px;font-family:'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"><rect width="740" height="210" fill="#ffffff"/><text x="20" y="24" font-size="13.5" font-weight="700" fill="#111827">LLM-as-a-Judge Calibration Audit (vs Human Gold)</text><text x="20" y="40" font-size="10.5" fill="#6b7280">N=120 gold · Cohen's κ=0.69 · Position Bias Flip=7.5%</text><text x="183" y="74.0" text-anchor="end" font-size="11.5" fill="#1f2937">Raw LLM Judge</text><rect x="195" y="61.0" width="344.4" height="18" rx="3" fill="#dc2626" fill-opacity="0.82"/><text x="547.4" y="74.0" font-size="11" font-weight="600" fill="#dc2626">79.2%</text><text x="183" y="112.0" text-anchor="end" font-size="11.5" fill="#1f2937">Calibrated (Rogan-Gladen)</text><rect x="195" y="99.0" width="326.3" height="18" rx="3" fill="#2563eb" fill-opacity="0.82"/><line x1="485.0" y1="108.0" x2="553.9" y2="108.0" stroke="#1e3a8a" stroke-width="2.2"/><text x="529.3" y="112.0" font-size="11" font-weight="600" fill="#2563eb">75.0%</text><text x="183" y="150.0" text-anchor="end" font-size="11.5" fill="#1f2937">Human Gold Rate</text><rect x="195" y="137.0" width="326.2" height="18" rx="3" fill="#059669" fill-opacity="0.82"/><text x="529.2" y="150.0" font-size="11" font-weight="600" fill="#059669">75.0%</text></svg></div>
+
+  <h2>4. 成本-质量帕累托前沿与 Cascade 级联路由</h2>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 360" width="100%" role="img" aria-label="Cost vs accuracy Pareto frontier and cascade routing" style="max-width:740px;font-family:'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"><rect width="740" height="360" fill="#ffffff"/><text x="20" y="24" font-size="13.5" font-weight="700" fill="#111827">Cost vs Accuracy: Single Models vs Confidence/Schema Cascade</text><text x="20" y="40" font-size="10.5" fill="#6b7280">Dashed line = cascade sweep (cheap → frontier) · Star = recommended operating point</text><line x1="70" y1="52.0" x2="565" y2="52.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="55.5" text-anchor="end" font-size="10" fill="#6b7280">93%</text><line x1="70" y1="116.0" x2="565" y2="116.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="119.5" text-anchor="end" font-size="10" fill="#6b7280">85%</text><line x1="70" y1="180.0" x2="565" y2="180.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="183.5" text-anchor="end" font-size="10" fill="#6b7280">77%</text><line x1="70" y1="244.0" x2="565" y2="244.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="247.5" text-anchor="end" font-size="10" fill="#6b7280">69%</text><line x1="70" y1="308.0" x2="565" y2="308.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="311.5" text-anchor="end" font-size="10" fill="#6b7280">62%</text><line x1="70" y1="308" x2="565" y2="308" stroke="#9ca3af" stroke-width="1.2"/><text x="70.0" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$0.00</text><text x="193.8" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$0.94</text><text x="317.5" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$1.88</text><text x="441.2" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$2.82</text><text x="565.0" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$3.76</text><text x="317.5" y="350" text-anchor="middle" font-size="11" fill="#374151">Cost per 1,000 calls (USD)</text><polyline fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5 3" points="132.5,168.9 179.2,136.7 192.8,130.6 221.5,114.5 247.3,108.4 286.1,102.4 335.2,100.4 394.5,100.4 440.8,94.3 512.0,84.3"/><circle cx="490.4" cy="84.3" r="5" fill="#1f2937"/><text x="498.4" y="88.3" font-size="10.2" fill="#1f2937">frontier-structured</text><circle cx="144.0" cy="128.6" r="5" fill="#1f2937"/><text x="152.0" y="132.6" font-size="10.2" fill="#1f2937">mid-structured</text><circle cx="91.6" cy="231.4" r="5" fill="#1f2937"/><text x="99.6" y="235.4" font-size="10.2" fill="#1f2937">small-schema-v2</text><circle cx="87.7" cy="265.7" r="5" fill="#1f2937"/><text x="95.7" y="269.7" font-size="10.2" fill="#1f2937">small-zero-shot</text><circle cx="102.8" cy="267.7" r="5" fill="#1f2937"/><text x="110.8" y="271.7" font-size="10.2" fill="#1f2937">small-cot</text><circle cx="286.1" cy="102.4" r="6.5" fill="#059669" stroke="#ffffff" stroke-width="2"/><text x="296.1" y="94.4" font-size="10.5" font-weight="700" fill="#059669">Cascade (τ=0.80, -49% cost)</text></svg></div>
+</body>
+</html>

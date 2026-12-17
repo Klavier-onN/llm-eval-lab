@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check src tests scripts app
+
+      - name: Generate reproducible offline traces
+        run: python scripts/generate_demo_traces.py
+
+      - name: Test
+        run: python -m pytest -q
+
+      - name: Build evaluation report
+        run: python -m src.main --out reports/report.html
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llm-eval-report
+          path: |
+            reports/report.html
+            reports/results.json
