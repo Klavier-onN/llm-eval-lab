@@ -141,6 +141,1200 @@
       "significant_holm": false
     }
   ],
+  "diagnostics": {
+    "slices": [
+      {
+        "system_id": "frontier-structured",
+        "category": "json_extraction",
+        "difficulty": "easy",
+        "n": 53,
+        "accuracy": 0.9622641509433962,
+        "errors": {
+          "unclassified": 2
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "json_extraction",
+        "difficulty": "hard",
+        "n": 16,
+        "accuracy": 0.6875,
+        "errors": {
+          "unclassified": 4,
+          "schema_failure": 1
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "json_extraction",
+        "difficulty": "medium",
+        "n": 49,
+        "accuracy": 0.8979591836734694,
+        "errors": {
+          "unclassified": 5
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "policy_qa",
+        "difficulty": "easy",
+        "n": 39,
+        "accuracy": 0.9487179487179487,
+        "errors": {
+          "unclassified": 1,
+          "schema_failure": 1
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "policy_qa",
+        "difficulty": "hard",
+        "n": 19,
+        "accuracy": 0.8421052631578947,
+        "errors": {
+          "unclassified": 3
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "policy_qa",
+        "difficulty": "medium",
+        "n": 32,
+        "accuracy": 0.71875,
+        "errors": {
+          "schema_failure": 1,
+          "unclassified": 8
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "sql_reasoning",
+        "difficulty": "easy",
+        "n": 32,
+        "accuracy": 0.96875,
+        "errors": {
+          "unclassified": 1
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "sql_reasoning",
+        "difficulty": "hard",
+        "n": 13,
+        "accuracy": 0.8461538461538461,
+        "errors": {
+          "unclassified": 2
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "sql_reasoning",
+        "difficulty": "medium",
+        "n": 31,
+        "accuracy": 0.967741935483871,
+        "errors": {
+          "unclassified": 1
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "tool_calling",
+        "difficulty": "easy",
+        "n": 47,
+        "accuracy": 0.9148936170212766,
+        "errors": {
+          "tool_failure": 3,
+          "schema_failure": 1
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "tool_calling",
+        "difficulty": "hard",
+        "n": 33,
+        "accuracy": 0.8181818181818182,
+        "errors": {
+          "tool_failure": 6
+        }
+      },
+      {
+        "system_id": "frontier-structured",
+        "category": "tool_calling",
+        "difficulty": "medium",
+        "n": 36,
+        "accuracy": 0.9166666666666666,
+        "errors": {
+          "tool_failure": 2,
+          "schema_failure": 1
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "json_extraction",
+        "difficulty": "easy",
+        "n": 53,
+        "accuracy": 0.9811320754716981,
+        "errors": {
+          "unclassified": 1
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "json_extraction",
+        "difficulty": "hard",
+        "n": 16,
+        "accuracy": 0.75,
+        "errors": {
+          "schema_failure": 1,
+          "unclassified": 3
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "json_extraction",
+        "difficulty": "medium",
+        "n": 49,
+        "accuracy": 0.7551020408163265,
+        "errors": {
+          "unclassified": 11,
+          "schema_failure": 1
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "policy_qa",
+        "difficulty": "easy",
+        "n": 39,
+        "accuracy": 0.8974358974358975,
+        "errors": {
+          "schema_failure": 1,
+          "unclassified": 3
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "policy_qa",
+        "difficulty": "hard",
+        "n": 19,
+        "accuracy": 0.7894736842105263,
+        "errors": {
+          "schema_failure": 1,
+          "unclassified": 3
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "policy_qa",
+        "difficulty": "medium",
+        "n": 32,
+        "accuracy": 0.75,
+        "errors": {
+          "schema_failure": 3,
+          "unclassified": 5
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "sql_reasoning",
+        "difficulty": "easy",
+        "n": 32,
+        "accuracy": 0.90625,
+        "errors": {
+          "unclassified": 3
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "sql_reasoning",
+        "difficulty": "hard",
+        "n": 13,
+        "accuracy": 0.7692307692307693,
+        "errors": {
+          "schema_failure": 1,
+          "unclassified": 2
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "sql_reasoning",
+        "difficulty": "medium",
+        "n": 31,
+        "accuracy": 0.9354838709677419,
+        "errors": {
+          "unclassified": 2
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "tool_calling",
+        "difficulty": "easy",
+        "n": 47,
+        "accuracy": 0.9361702127659575,
+        "errors": {
+          "tool_failure": 2,
+          "schema_failure": 1
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "tool_calling",
+        "difficulty": "hard",
+        "n": 33,
+        "accuracy": 0.5454545454545454,
+        "errors": {
+          "schema_failure": 4,
+          "tool_failure": 11
+        }
+      },
+      {
+        "system_id": "mid-structured",
+        "category": "tool_calling",
+        "difficulty": "medium",
+        "n": 36,
+        "accuracy": 0.8333333333333334,
+        "errors": {
+          "tool_failure": 6
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "json_extraction",
+        "difficulty": "easy",
+        "n": 53,
+        "accuracy": 0.8301886792452831,
+        "errors": {
+          "unclassified": 3,
+          "schema_failure": 6
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "json_extraction",
+        "difficulty": "hard",
+        "n": 16,
+        "accuracy": 0.375,
+        "errors": {
+          "schema_failure": 5,
+          "unclassified": 5
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "json_extraction",
+        "difficulty": "medium",
+        "n": 49,
+        "accuracy": 0.7346938775510204,
+        "errors": {
+          "schema_failure": 6,
+          "unclassified": 7
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "policy_qa",
+        "difficulty": "easy",
+        "n": 39,
+        "accuracy": 0.8461538461538461,
+        "errors": {
+          "schema_failure": 2,
+          "unclassified": 4
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "policy_qa",
+        "difficulty": "hard",
+        "n": 19,
+        "accuracy": 0.5263157894736842,
+        "errors": {
+          "unclassified": 5,
+          "schema_failure": 4
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "policy_qa",
+        "difficulty": "medium",
+        "n": 32,
+        "accuracy": 0.65625,
+        "errors": {
+          "unclassified": 2,
+          "schema_failure": 9
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "sql_reasoning",
+        "difficulty": "easy",
+        "n": 32,
+        "accuracy": 0.75,
+        "errors": {
+          "schema_failure": 3,
+          "unclassified": 5
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "sql_reasoning",
+        "difficulty": "hard",
+        "n": 13,
+        "accuracy": 0.23076923076923078,
+        "errors": {
+          "unclassified": 8,
+          "schema_failure": 2
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "sql_reasoning",
+        "difficulty": "medium",
+        "n": 31,
+        "accuracy": 0.5806451612903226,
+        "errors": {
+          "unclassified": 10,
+          "schema_failure": 3
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "tool_calling",
+        "difficulty": "easy",
+        "n": 47,
+        "accuracy": 0.7872340425531915,
+        "errors": {
+          "schema_failure": 7,
+          "tool_failure": 3
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "tool_calling",
+        "difficulty": "hard",
+        "n": 33,
+        "accuracy": 0.3939393939393939,
+        "errors": {
+          "schema_failure": 7,
+          "tool_failure": 13
+        }
+      },
+      {
+        "system_id": "small-cot",
+        "category": "tool_calling",
+        "difficulty": "medium",
+        "n": 36,
+        "accuracy": 0.5833333333333334,
+        "errors": {
+          "schema_failure": 7,
+          "tool_failure": 8
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "json_extraction",
+        "difficulty": "easy",
+        "n": 53,
+        "accuracy": 0.8301886792452831,
+        "errors": {
+          "unclassified": 7,
+          "schema_failure": 2
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "json_extraction",
+        "difficulty": "hard",
+        "n": 16,
+        "accuracy": 0.5625,
+        "errors": {
+          "unclassified": 5,
+          "schema_failure": 2
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "json_extraction",
+        "difficulty": "medium",
+        "n": 49,
+        "accuracy": 0.7142857142857143,
+        "errors": {
+          "unclassified": 8,
+          "schema_failure": 6
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "policy_qa",
+        "difficulty": "easy",
+        "n": 39,
+        "accuracy": 0.8717948717948718,
+        "errors": {
+          "unclassified": 2,
+          "schema_failure": 3
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "policy_qa",
+        "difficulty": "hard",
+        "n": 19,
+        "accuracy": 0.47368421052631576,
+        "errors": {
+          "unclassified": 6,
+          "schema_failure": 4
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "policy_qa",
+        "difficulty": "medium",
+        "n": 32,
+        "accuracy": 0.78125,
+        "errors": {
+          "schema_failure": 3,
+          "unclassified": 4
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "sql_reasoning",
+        "difficulty": "easy",
+        "n": 32,
+        "accuracy": 0.84375,
+        "errors": {
+          "unclassified": 5
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "sql_reasoning",
+        "difficulty": "hard",
+        "n": 13,
+        "accuracy": 0.38461538461538464,
+        "errors": {
+          "unclassified": 6,
+          "schema_failure": 2
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "sql_reasoning",
+        "difficulty": "medium",
+        "n": 31,
+        "accuracy": 0.7741935483870968,
+        "errors": {
+          "unclassified": 3,
+          "schema_failure": 4
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "tool_calling",
+        "difficulty": "easy",
+        "n": 47,
+        "accuracy": 0.8297872340425532,
+        "errors": {
+          "tool_failure": 5,
+          "schema_failure": 3
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "tool_calling",
+        "difficulty": "hard",
+        "n": 33,
+        "accuracy": 0.30303030303030304,
+        "errors": {
+          "schema_failure": 6,
+          "tool_failure": 17
+        }
+      },
+      {
+        "system_id": "small-schema-v2",
+        "category": "tool_calling",
+        "difficulty": "medium",
+        "n": 36,
+        "accuracy": 0.6388888888888888,
+        "errors": {
+          "tool_failure": 8,
+          "schema_failure": 5
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "json_extraction",
+        "difficulty": "easy",
+        "n": 53,
+        "accuracy": 0.8867924528301887,
+        "errors": {
+          "unclassified": 4,
+          "schema_failure": 2
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "json_extraction",
+        "difficulty": "hard",
+        "n": 16,
+        "accuracy": 0.375,
+        "errors": {
+          "schema_failure": 5,
+          "unclassified": 5
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "json_extraction",
+        "difficulty": "medium",
+        "n": 49,
+        "accuracy": 0.7142857142857143,
+        "errors": {
+          "unclassified": 10,
+          "schema_failure": 4
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "policy_qa",
+        "difficulty": "easy",
+        "n": 39,
+        "accuracy": 0.7692307692307693,
+        "errors": {
+          "schema_failure": 4,
+          "unclassified": 5
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "policy_qa",
+        "difficulty": "hard",
+        "n": 19,
+        "accuracy": 0.42105263157894735,
+        "errors": {
+          "schema_failure": 4,
+          "unclassified": 7
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "policy_qa",
+        "difficulty": "medium",
+        "n": 32,
+        "accuracy": 0.5625,
+        "errors": {
+          "unclassified": 8,
+          "schema_failure": 6
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "sql_reasoning",
+        "difficulty": "easy",
+        "n": 32,
+        "accuracy": 0.875,
+        "errors": {
+          "schema_failure": 2,
+          "unclassified": 2
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "sql_reasoning",
+        "difficulty": "hard",
+        "n": 13,
+        "accuracy": 0.3076923076923077,
+        "errors": {
+          "schema_failure": 6,
+          "unclassified": 3
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "sql_reasoning",
+        "difficulty": "medium",
+        "n": 31,
+        "accuracy": 0.7419354838709677,
+        "errors": {
+          "unclassified": 5,
+          "schema_failure": 3
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "tool_calling",
+        "difficulty": "easy",
+        "n": 47,
+        "accuracy": 0.7446808510638298,
+        "errors": {
+          "tool_failure": 11,
+          "schema_failure": 1
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "tool_calling",
+        "difficulty": "hard",
+        "n": 33,
+        "accuracy": 0.3333333333333333,
+        "errors": {
+          "tool_failure": 15,
+          "schema_failure": 7
+        }
+      },
+      {
+        "system_id": "small-zero-shot",
+        "category": "tool_calling",
+        "difficulty": "medium",
+        "n": 36,
+        "accuracy": 0.6111111111111112,
+        "errors": {
+          "tool_failure": 8,
+          "schema_failure": 6
+        }
+      }
+    ],
+    "examples": [
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0087",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0034",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0395",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0059",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0302",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0357",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0089",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0027",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0110",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0055",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0358",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0251",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0019",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0047",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0032",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0257",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "frontier-structured",
+        "task_id": "T0270",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0368",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0034",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0239",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0007",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0293",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0003",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0185",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0182",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0203",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0027",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0102",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0225",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0038",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0244",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0016",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0071",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0142",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0028",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0031",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "mid-structured",
+        "task_id": "T0115",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0056",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0100",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0034",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0207",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0029",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0037",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0075",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0287",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0066",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0091",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0050",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0061",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0108",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0112",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0038",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0348",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0016",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0049",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0019",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0172",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0028",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0032",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0008",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-cot",
+        "task_id": "T0026",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0001",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0093",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0039",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0207",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0048",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0059",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0063",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0213",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0033",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0089",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0110",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0176",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0022",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0205",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0349",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0016",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0237",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0011",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0071",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0025",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0028",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0008",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-schema-v2",
+        "task_id": "T0094",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0056",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0100",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0034",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0039",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0018",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0070",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0003",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0107",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0033",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0066",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0024",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0027",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0022",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0242",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0038",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0348",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0016",
+        "error_type": "unclassified"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0092",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0011",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0071",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0005",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0028",
+        "error_type": "schema_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0026",
+        "error_type": "tool_failure"
+      },
+      {
+        "system_id": "small-zero-shot",
+        "task_id": "T0116",
+        "error_type": "schema_failure"
+      }
+    ]
+  },
   "judge_audit": {
     "n_gold": 120,
     "raw_judge_rate": 0.7916666666666666,

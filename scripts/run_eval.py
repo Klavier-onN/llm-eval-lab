@@ -19,7 +19,14 @@ import os
 import time
 from pathlib import Path
 
-from src.schema import load_jsonl, validate_tool_payload
+from src.diagnostics import score
+from src.schema import load_jsonl
+
+PROMPTS = {
+    "direct": "Give only the final number in answer, without units or commas.",
+    "steps": "Write brief calculations in a work field before answer. Give answer as a number without units or commas.",
+    "verify": "Write a short equation and check units and arithmetic in a check field before answer. Give answer as a number without units or commas.",
+}
 
 
 def run_live(
@@ -49,6 +56,14 @@ def run_live(
     if limit is not None:
         tasks = tasks[:limit]
 
+    previous = load_jsonl(out_path) if out_path.exists() else []
+    done = set()
+    for row in previous:
+        if row["system_id"] == system_id:
+            if (row["model_name"], row["prompt_version"]) != (model, prompt_version):
+                raise ValueError("System ID already used for another configuration")
+            done.add(row["task_id"])
+    tasks = [t for t in tasks if t["task_id"] not in done]
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("a", encoding="utf-8") as fh:
         for task in tasks:
@@ -57,10 +72,12 @@ def run_live(
                 "Return strictly valid JSON with keys: "
                 f"{', '.join(req_keys)}, and a numeric field 'confidence' in [0, 1]."
             )
+            sys_prompt += " " + PROMPTS.get(prompt_version, "")
             t0 = time.perf_counter()
             resp = client.chat.completions.create(
                 model=model,
                 temperature=0.0,
+                extra_body={"thinking": {"type": "disabled"}} if model == "glm-4.7-flash" else {},
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": sys_prompt},
@@ -69,21 +86,11 @@ def run_live(
             )
             elapsed_ms = (time.perf_counter() - t0) * 1000.0
             content = resp.choices[0].message.content or ""
-            schema_ok, parsed = validate_tool_payload(content, req_keys)
 
             usage = resp.usage
             in_tok = int(usage.prompt_tokens) if usage else 0
             out_tok = int(usage.completion_tokens) if usage else 0
             cost = (in_tok * price_in_1m + out_tok * price_out_1m) / 1_000_000.0
-
-            expected = task.get("expected_answer")
-            if expected is not None:
-                is_correct = int(schema_ok and str(parsed.get("answer")).strip() == str(expected))
-            else:
-                is_correct = int(schema_ok)
-
-            conf = float(parsed.get("confidence", 0.5)) if schema_ok else 0.1
-            conf = max(0.0, min(1.0, conf))
 
             record = {
                 "task_id": task["task_id"],
@@ -92,16 +99,17 @@ def run_live(
                 "system_id": system_id,
                 "model_name": model,
                 "prompt_version": prompt_version,
-                "is_correct": is_correct,
-                "schema_valid": int(schema_ok),
-                "tool_correct": int(schema_ok),
-                "confidence": round(conf, 4),
+                **score(task, content),
+                "system_prompt": sys_prompt,
+                "expected_answer": task.get("expected_answer"),
+                "prompt": task["prompt"],
                 "input_tokens": in_tok,
                 "output_tokens": out_tok,
                 "latency_ms": round(elapsed_ms, 1),
                 "cost_usd": round(cost, 7),
             }
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+            fh.flush()
     print(f"Recorded {len(tasks)} live traces for '{system_id}' -> {out_path}")
     return 0
 

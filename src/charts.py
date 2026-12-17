@@ -15,9 +15,9 @@ FONT = "'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"
 
 def _svg_open(width: int, height: int, aria: str) -> list[str]:
     return [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'width="100%" role="img" aria-label="{escape(aria)}" '
-        f'style="max-width:{width}px;font-family:{FONT}">',
+        f'style="max-width:{width}px;font-family:{FONT}">'),
         f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
     ]
 
@@ -41,8 +41,8 @@ def paired_diff_chart(comparisons: list[PairedComparison], mde_pp: float) -> str
 
     parts = _svg_open(width, height, "Paired accuracy lift vs baseline (95% Bootstrap CI)")
     parts.append(
-        f'<text x="20" y="24" font-size="13.5" font-weight="700" fill="#111827">'
-        f"Paired Accuracy Lift vs Baseline (pp, 95% Bootstrap CI)</text>"
+        '<text x="20" y="24" font-size="13.5" font-weight="700" fill="#111827">'
+        "Paired Accuracy Lift vs Baseline (pp, 95% Bootstrap CI)</text>"
     )
     parts.append(
         f'<text x="20" y="40" font-size="10.5" fill="#6b7280">'
@@ -105,7 +105,7 @@ def pareto_cascade_chart(
 
     costs = list(summary["cost_per_1k_usd"]) + [p.cost_per_1k_usd for p in sweep]
     accs = [a * 100.0 for a in summary["accuracy"]] + [p.accuracy * 100.0 for p in sweep]
-    c_max = max(costs) * 1.12
+    c_max = max(costs) * 1.12 or 1.0
     a_min = max(0.0, min(accs) - 5.0)
     a_max = min(100.0, max(accs) + 4.0)
 
@@ -189,7 +189,7 @@ def pareto_cascade_chart(
 def judge_calibration_chart(audit: JudgeAudit) -> str:
     """Bar/interval comparison: Raw LLM Judge vs Rogan-Gladen Calibrated vs Human Gold."""
     width, height = 740, 210
-    left, right, top, bottom = 195, 110, 52, 34
+    left, right, top, _bottom = 195, 110, 52, 34
     plot_w = width - left - right
     rows = [
         ("Raw LLM Judge", audit.raw_judge_rate * 100.0, None, None, "#dc2626"),

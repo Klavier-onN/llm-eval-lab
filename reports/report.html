@@ -12,6 +12,7 @@
     .callout { background: #f0fdf4; border-left: 4px solid #059669; padding: 12px 16px; border-radius: 4px; }
     table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
     th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+    td { overflow-wrap: anywhere; }
     th { background: #f9fafb; font-weight: 600; }
     .chart { margin: 16px 0; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; background: #fff; }
   </style>
@@ -20,11 +21,12 @@
   <h1>LLM / Agent 统计评测与成本路由决策报告</h1>
   <div class="meta">数据来源：data/demo/traces.jsonl · 配对 MDE (80% 功效)：±7.85pp</div>
 
-  <div class="callout">
-    <strong>核心决策结论：</strong>在保证保留 <strong>97.5%</strong> 前沿模型准确率的前提下，
+    <div class="callout">
+    <strong>核心决策结论：</strong>在保证保留 <strong>97.5%</strong> 后备配置准确率的前提下，
     使用 Schema + 置信度级联路由（τ = 0.80，仅升级 46.8% 请求）可将每千次调用成本降至
-    <strong>$1.64</strong>，较全量前沿模型节省 <strong>48.6%</strong>。
+    <strong>$1.64</strong>，较全量后备配置节省 <strong>48.6%</strong>。
   </div>
+
 
   <h2>1. 系统总览（DuckDB SQL 口径）</h2>
   <table>
@@ -39,15 +41,1060 @@
   </table>
   <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 254" width="100%" role="img" aria-label="Paired accuracy lift vs baseline (95% Bootstrap CI)" style="max-width:740px;font-family:'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"><rect width="740" height="254" fill="#ffffff"/><text x="20" y="24" font-size="13.5" font-weight="700" fill="#111827">Paired Accuracy Lift vs Baseline (pp, 95% Bootstrap CI)</text><text x="20" y="40" font-size="10.5" fill="#6b7280">Shaded band = ±7.8pp MDE (80% power) · Green = significant after Holm</text><rect x="202.2" y="46" width="174.4" height="172" fill="#f3f4f6"/><line x1="289.4" y1="46" x2="289.4" y2="218" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 3"/><text x="168" y="76.0" text-anchor="end" font-size="11.5" fill="#1f2937">frontier-structured</text><line x1="486.6" y1="72.0" x2="597.8" y2="72.0" stroke="#059669" stroke-width="2.6"/><circle cx="539.4" cy="72.0" r="4.5" fill="#059669"/><text x="630" y="76.0" font-size="10.5" fill="#059669">+22.5pp (p=1.2e-15)</text><text x="168" y="116.0" text-anchor="end" font-size="11.5" fill="#1f2937">mid-structured</text><line x1="422.8" y1="112.0" x2="533.9" y2="112.0" stroke="#059669" stroke-width="2.6"/><circle cx="478.3" cy="112.0" r="4.5" fill="#059669"/><text x="630" y="116.0" font-size="10.5" fill="#059669">+17.0pp (p=4.25e-10)</text><text x="168" y="156.0" text-anchor="end" font-size="11.5" fill="#1f2937">small-schema-v2</text><line x1="275.5" y1="152.0" x2="395.0" y2="152.0" stroke="#6b7280" stroke-width="2.6"/><circle cx="336.6" cy="152.0" r="4.5" fill="#6b7280"/><text x="630" y="156.0" font-size="10.5" fill="#6b7280">+4.2pp (p=0.311)</text><text x="168" y="196.0" text-anchor="end" font-size="11.5" fill="#1f2937">small-cot</text><line x1="225.5" y1="192.0" x2="350.5" y2="192.0" stroke="#6b7280" stroke-width="2.6"/><circle cx="286.6" cy="192.0" r="4.5" fill="#6b7280"/><text x="630" y="196.0" font-size="10.5" fill="#6b7280">-0.2pp (p=1)</text><text x="180.0" y="240" text-anchor="middle" font-size="10" fill="#6b7280">-9.8pp</text><text x="289.4" y="240" text-anchor="middle" font-size="10" fill="#6b7280">+0.0pp</text><text x="620.0" y="240" text-anchor="middle" font-size="10" fill="#6b7280">+29.8pp</text></svg></div>
 
-  <h2>3. LLM-as-a-Judge 偏差审计与 Rogan-Gladen 校准</h2>
-  <p>在 120 条人工金标上，Judge 原始通过率为 <strong>79.2%</strong>
-     （高估真实金标 75.0%），Cohen's κ = <strong>0.69</strong>，
+    <h2>3. LLM-as-a-Judge 偏差审计与 Rogan-Gladen 校准</h2>
+  <p>在 120 条审计标签上，Judge 原始通过率为 <strong>79.2%</strong>
+     （标签正例率为 75.0%），Cohen's κ = <strong>0.69</strong>，
      A/B 顺序互换位置翻转率为 <strong>7.5%</strong>。
-     经 Rogan-Gladen 校正后估计值为 <strong>75.0%</strong>
+     同样本拟合，仅用于展示。经 Rogan-Gladen 校正后估计值为 <strong>75.0%</strong>
      （95% CI [66.7%, 82.5%]）。</p>
   <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 210" width="100%" role="img" aria-label="LLM-as-a-Judge bias calibration vs human gold" style="max-width:740px;font-family:'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"><rect width="740" height="210" fill="#ffffff"/><text x="20" y="24" font-size="13.5" font-weight="700" fill="#111827">LLM-as-a-Judge Calibration Audit (vs Human Gold)</text><text x="20" y="40" font-size="10.5" fill="#6b7280">N=120 gold · Cohen's κ=0.69 · Position Bias Flip=7.5%</text><text x="183" y="74.0" text-anchor="end" font-size="11.5" fill="#1f2937">Raw LLM Judge</text><rect x="195" y="61.0" width="344.4" height="18" rx="3" fill="#dc2626" fill-opacity="0.82"/><text x="547.4" y="74.0" font-size="11" font-weight="600" fill="#dc2626">79.2%</text><text x="183" y="112.0" text-anchor="end" font-size="11.5" fill="#1f2937">Calibrated (Rogan-Gladen)</text><rect x="195" y="99.0" width="326.3" height="18" rx="3" fill="#2563eb" fill-opacity="0.82"/><line x1="485.0" y1="108.0" x2="553.9" y2="108.0" stroke="#1e3a8a" stroke-width="2.2"/><text x="529.3" y="112.0" font-size="11" font-weight="600" fill="#2563eb">75.0%</text><text x="183" y="150.0" text-anchor="end" font-size="11.5" fill="#1f2937">Human Gold Rate</text><rect x="195" y="137.0" width="326.2" height="18" rx="3" fill="#059669" fill-opacity="0.82"/><text x="529.2" y="150.0" font-size="11" font-weight="600" fill="#059669">75.0%</text></svg></div>
 
+
   <h2>4. 成本-质量帕累托前沿与 Cascade 级联路由</h2>
   <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 360" width="100%" role="img" aria-label="Cost vs accuracy Pareto frontier and cascade routing" style="max-width:740px;font-family:'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"><rect width="740" height="360" fill="#ffffff"/><text x="20" y="24" font-size="13.5" font-weight="700" fill="#111827">Cost vs Accuracy: Single Models vs Confidence/Schema Cascade</text><text x="20" y="40" font-size="10.5" fill="#6b7280">Dashed line = cascade sweep (cheap → frontier) · Star = recommended operating point</text><line x1="70" y1="52.0" x2="565" y2="52.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="55.5" text-anchor="end" font-size="10" fill="#6b7280">93%</text><line x1="70" y1="116.0" x2="565" y2="116.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="119.5" text-anchor="end" font-size="10" fill="#6b7280">85%</text><line x1="70" y1="180.0" x2="565" y2="180.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="183.5" text-anchor="end" font-size="10" fill="#6b7280">77%</text><line x1="70" y1="244.0" x2="565" y2="244.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="247.5" text-anchor="end" font-size="10" fill="#6b7280">69%</text><line x1="70" y1="308.0" x2="565" y2="308.0" stroke="#e5e7eb" stroke-width="1"/><text x="62" y="311.5" text-anchor="end" font-size="10" fill="#6b7280">62%</text><line x1="70" y1="308" x2="565" y2="308" stroke="#9ca3af" stroke-width="1.2"/><text x="70.0" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$0.00</text><text x="193.8" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$0.94</text><text x="317.5" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$1.88</text><text x="441.2" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$2.82</text><text x="565.0" y="332" text-anchor="middle" font-size="10" fill="#6b7280">$3.76</text><text x="317.5" y="350" text-anchor="middle" font-size="11" fill="#374151">Cost per 1,000 calls (USD)</text><polyline fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5 3" points="132.5,168.9 179.2,136.7 192.8,130.6 221.5,114.5 247.3,108.4 286.1,102.4 335.2,100.4 394.5,100.4 440.8,94.3 512.0,84.3"/><circle cx="490.4" cy="84.3" r="5" fill="#1f2937"/><text x="498.4" y="88.3" font-size="10.2" fill="#1f2937">frontier-structured</text><circle cx="144.0" cy="128.6" r="5" fill="#1f2937"/><text x="152.0" y="132.6" font-size="10.2" fill="#1f2937">mid-structured</text><circle cx="91.6" cy="231.4" r="5" fill="#1f2937"/><text x="99.6" y="235.4" font-size="10.2" fill="#1f2937">small-schema-v2</text><circle cx="87.7" cy="265.7" r="5" fill="#1f2937"/><text x="95.7" y="269.7" font-size="10.2" fill="#1f2937">small-zero-shot</text><circle cx="102.8" cy="267.7" r="5" fill="#1f2937"/><text x="110.8" y="271.7" font-size="10.2" fill="#1f2937">small-cot</text><circle cx="286.1" cy="102.4" r="6.5" fill="#059669" stroke="#ffffff" stroke-width="2"/><text x="296.1" y="94.4" font-size="10.5" font-weight="700" fill="#059669">Cascade (τ=0.80, -49% cost)</text></svg></div>
+  <h2>5. 分场景诊断</h2><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>system_id</th>
+      <th>category</th>
+      <th>difficulty</th>
+      <th>n</th>
+      <th>accuracy</th>
+      <th>errors</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>frontier-structured</td>
+      <td>json_extraction</td>
+      <td>easy</td>
+      <td>53</td>
+      <td>0.962264</td>
+      <td>{'unclassified': 2}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>json_extraction</td>
+      <td>hard</td>
+      <td>16</td>
+      <td>0.687500</td>
+      <td>{'unclassified': 4, 'schema_failure': 1}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>json_extraction</td>
+      <td>medium</td>
+      <td>49</td>
+      <td>0.897959</td>
+      <td>{'unclassified': 5}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>policy_qa</td>
+      <td>easy</td>
+      <td>39</td>
+      <td>0.948718</td>
+      <td>{'unclassified': 1, 'schema_failure': 1}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>policy_qa</td>
+      <td>hard</td>
+      <td>19</td>
+      <td>0.842105</td>
+      <td>{'unclassified': 3}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>policy_qa</td>
+      <td>medium</td>
+      <td>32</td>
+      <td>0.718750</td>
+      <td>{'schema_failure': 1, 'unclassified': 8}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>sql_reasoning</td>
+      <td>easy</td>
+      <td>32</td>
+      <td>0.968750</td>
+      <td>{'unclassified': 1}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>sql_reasoning</td>
+      <td>hard</td>
+      <td>13</td>
+      <td>0.846154</td>
+      <td>{'unclassified': 2}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>sql_reasoning</td>
+      <td>medium</td>
+      <td>31</td>
+      <td>0.967742</td>
+      <td>{'unclassified': 1}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>tool_calling</td>
+      <td>easy</td>
+      <td>47</td>
+      <td>0.914894</td>
+      <td>{'tool_failure': 3, 'schema_failure': 1}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>tool_calling</td>
+      <td>hard</td>
+      <td>33</td>
+      <td>0.818182</td>
+      <td>{'tool_failure': 6}</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>tool_calling</td>
+      <td>medium</td>
+      <td>36</td>
+      <td>0.916667</td>
+      <td>{'tool_failure': 2, 'schema_failure': 1}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>json_extraction</td>
+      <td>easy</td>
+      <td>53</td>
+      <td>0.981132</td>
+      <td>{'unclassified': 1}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>json_extraction</td>
+      <td>hard</td>
+      <td>16</td>
+      <td>0.750000</td>
+      <td>{'schema_failure': 1, 'unclassified': 3}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>json_extraction</td>
+      <td>medium</td>
+      <td>49</td>
+      <td>0.755102</td>
+      <td>{'unclassified': 11, 'schema_failure': 1}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>policy_qa</td>
+      <td>easy</td>
+      <td>39</td>
+      <td>0.897436</td>
+      <td>{'schema_failure': 1, 'unclassified': 3}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>policy_qa</td>
+      <td>hard</td>
+      <td>19</td>
+      <td>0.789474</td>
+      <td>{'schema_failure': 1, 'unclassified': 3}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>policy_qa</td>
+      <td>medium</td>
+      <td>32</td>
+      <td>0.750000</td>
+      <td>{'schema_failure': 3, 'unclassified': 5}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>sql_reasoning</td>
+      <td>easy</td>
+      <td>32</td>
+      <td>0.906250</td>
+      <td>{'unclassified': 3}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>sql_reasoning</td>
+      <td>hard</td>
+      <td>13</td>
+      <td>0.769231</td>
+      <td>{'schema_failure': 1, 'unclassified': 2}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>sql_reasoning</td>
+      <td>medium</td>
+      <td>31</td>
+      <td>0.935484</td>
+      <td>{'unclassified': 2}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>tool_calling</td>
+      <td>easy</td>
+      <td>47</td>
+      <td>0.936170</td>
+      <td>{'tool_failure': 2, 'schema_failure': 1}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>tool_calling</td>
+      <td>hard</td>
+      <td>33</td>
+      <td>0.545455</td>
+      <td>{'schema_failure': 4, 'tool_failure': 11}</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>tool_calling</td>
+      <td>medium</td>
+      <td>36</td>
+      <td>0.833333</td>
+      <td>{'tool_failure': 6}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>json_extraction</td>
+      <td>easy</td>
+      <td>53</td>
+      <td>0.830189</td>
+      <td>{'unclassified': 3, 'schema_failure': 6}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>json_extraction</td>
+      <td>hard</td>
+      <td>16</td>
+      <td>0.375000</td>
+      <td>{'schema_failure': 5, 'unclassified': 5}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>json_extraction</td>
+      <td>medium</td>
+      <td>49</td>
+      <td>0.734694</td>
+      <td>{'schema_failure': 6, 'unclassified': 7}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>policy_qa</td>
+      <td>easy</td>
+      <td>39</td>
+      <td>0.846154</td>
+      <td>{'schema_failure': 2, 'unclassified': 4}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>policy_qa</td>
+      <td>hard</td>
+      <td>19</td>
+      <td>0.526316</td>
+      <td>{'unclassified': 5, 'schema_failure': 4}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>policy_qa</td>
+      <td>medium</td>
+      <td>32</td>
+      <td>0.656250</td>
+      <td>{'unclassified': 2, 'schema_failure': 9}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>sql_reasoning</td>
+      <td>easy</td>
+      <td>32</td>
+      <td>0.750000</td>
+      <td>{'schema_failure': 3, 'unclassified': 5}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>sql_reasoning</td>
+      <td>hard</td>
+      <td>13</td>
+      <td>0.230769</td>
+      <td>{'unclassified': 8, 'schema_failure': 2}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>sql_reasoning</td>
+      <td>medium</td>
+      <td>31</td>
+      <td>0.580645</td>
+      <td>{'unclassified': 10, 'schema_failure': 3}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>tool_calling</td>
+      <td>easy</td>
+      <td>47</td>
+      <td>0.787234</td>
+      <td>{'schema_failure': 7, 'tool_failure': 3}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>tool_calling</td>
+      <td>hard</td>
+      <td>33</td>
+      <td>0.393939</td>
+      <td>{'schema_failure': 7, 'tool_failure': 13}</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>tool_calling</td>
+      <td>medium</td>
+      <td>36</td>
+      <td>0.583333</td>
+      <td>{'schema_failure': 7, 'tool_failure': 8}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>json_extraction</td>
+      <td>easy</td>
+      <td>53</td>
+      <td>0.830189</td>
+      <td>{'unclassified': 7, 'schema_failure': 2}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>json_extraction</td>
+      <td>hard</td>
+      <td>16</td>
+      <td>0.562500</td>
+      <td>{'unclassified': 5, 'schema_failure': 2}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>json_extraction</td>
+      <td>medium</td>
+      <td>49</td>
+      <td>0.714286</td>
+      <td>{'unclassified': 8, 'schema_failure': 6}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>policy_qa</td>
+      <td>easy</td>
+      <td>39</td>
+      <td>0.871795</td>
+      <td>{'unclassified': 2, 'schema_failure': 3}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>policy_qa</td>
+      <td>hard</td>
+      <td>19</td>
+      <td>0.473684</td>
+      <td>{'unclassified': 6, 'schema_failure': 4}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>policy_qa</td>
+      <td>medium</td>
+      <td>32</td>
+      <td>0.781250</td>
+      <td>{'schema_failure': 3, 'unclassified': 4}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>sql_reasoning</td>
+      <td>easy</td>
+      <td>32</td>
+      <td>0.843750</td>
+      <td>{'unclassified': 5}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>sql_reasoning</td>
+      <td>hard</td>
+      <td>13</td>
+      <td>0.384615</td>
+      <td>{'unclassified': 6, 'schema_failure': 2}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>sql_reasoning</td>
+      <td>medium</td>
+      <td>31</td>
+      <td>0.774194</td>
+      <td>{'unclassified': 3, 'schema_failure': 4}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>tool_calling</td>
+      <td>easy</td>
+      <td>47</td>
+      <td>0.829787</td>
+      <td>{'tool_failure': 5, 'schema_failure': 3}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>tool_calling</td>
+      <td>hard</td>
+      <td>33</td>
+      <td>0.303030</td>
+      <td>{'schema_failure': 6, 'tool_failure': 17}</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>tool_calling</td>
+      <td>medium</td>
+      <td>36</td>
+      <td>0.638889</td>
+      <td>{'tool_failure': 8, 'schema_failure': 5}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>json_extraction</td>
+      <td>easy</td>
+      <td>53</td>
+      <td>0.886792</td>
+      <td>{'unclassified': 4, 'schema_failure': 2}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>json_extraction</td>
+      <td>hard</td>
+      <td>16</td>
+      <td>0.375000</td>
+      <td>{'schema_failure': 5, 'unclassified': 5}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>json_extraction</td>
+      <td>medium</td>
+      <td>49</td>
+      <td>0.714286</td>
+      <td>{'unclassified': 10, 'schema_failure': 4}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>policy_qa</td>
+      <td>easy</td>
+      <td>39</td>
+      <td>0.769231</td>
+      <td>{'schema_failure': 4, 'unclassified': 5}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>policy_qa</td>
+      <td>hard</td>
+      <td>19</td>
+      <td>0.421053</td>
+      <td>{'schema_failure': 4, 'unclassified': 7}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>policy_qa</td>
+      <td>medium</td>
+      <td>32</td>
+      <td>0.562500</td>
+      <td>{'unclassified': 8, 'schema_failure': 6}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>sql_reasoning</td>
+      <td>easy</td>
+      <td>32</td>
+      <td>0.875000</td>
+      <td>{'schema_failure': 2, 'unclassified': 2}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>sql_reasoning</td>
+      <td>hard</td>
+      <td>13</td>
+      <td>0.307692</td>
+      <td>{'schema_failure': 6, 'unclassified': 3}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>sql_reasoning</td>
+      <td>medium</td>
+      <td>31</td>
+      <td>0.741935</td>
+      <td>{'unclassified': 5, 'schema_failure': 3}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>tool_calling</td>
+      <td>easy</td>
+      <td>47</td>
+      <td>0.744681</td>
+      <td>{'tool_failure': 11, 'schema_failure': 1}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>tool_calling</td>
+      <td>hard</td>
+      <td>33</td>
+      <td>0.333333</td>
+      <td>{'tool_failure': 15, 'schema_failure': 7}</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>tool_calling</td>
+      <td>medium</td>
+      <td>36</td>
+      <td>0.611111</td>
+      <td>{'tool_failure': 8, 'schema_failure': 6}</td>
+    </tr>
+  </tbody>
+</table><details><summary>各切片每类首个失败样本</summary><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>system_id</th>
+      <th>task_id</th>
+      <th>error_type</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0087</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0034</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0395</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0059</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0302</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0357</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0089</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0027</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0110</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0055</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0358</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0251</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0019</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0047</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0032</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0257</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>frontier-structured</td>
+      <td>T0270</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0368</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0034</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0239</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0007</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0293</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0003</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0185</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0182</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0203</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0027</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0102</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0225</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0038</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0244</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0016</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0071</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0142</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0028</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0031</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>mid-structured</td>
+      <td>T0115</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0056</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0100</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0034</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0207</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0029</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0037</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0075</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0287</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0066</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0091</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0050</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0061</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0108</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0112</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0038</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0348</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0016</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0049</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0019</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0172</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0028</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0032</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0008</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-cot</td>
+      <td>T0026</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0001</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0093</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0039</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0207</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0048</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0059</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0063</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0213</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0033</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0089</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0110</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0176</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0022</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0205</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0349</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0016</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0237</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0011</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0071</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0025</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0028</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0008</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-schema-v2</td>
+      <td>T0094</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0056</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0100</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0034</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0039</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0018</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0070</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0003</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0107</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0033</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0066</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0024</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0027</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0022</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0242</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0038</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0348</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0016</td>
+      <td>unclassified</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0092</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0011</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0071</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0005</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0028</td>
+      <td>schema_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0026</td>
+      <td>tool_failure</td>
+    </tr>
+    <tr>
+      <td>small-zero-shot</td>
+      <td>T0116</td>
+      <td>schema_failure</td>
+    </tr>
+  </tbody>
+</table></details>
 </body>
 </html>

@@ -35,18 +35,44 @@ python -m src.main --out reports/report.html  # 生成一页自包含 HTML 报�
 streamlit run app/streamlit_app.py       # 打开交互式级联路由与成本模拟面板
 ```
 
-### 接入真实大模型 API（兼容 Qwen / DeepSeek / OpenAI / Gemini）
+### GSM8K 公开题集与免费模型实验
 
-`scripts/run_eval.py` 采用标准 OpenAI 协议，可将真实 API 响应录制为相同结构的 `traces.jsonl`，无缝接入同一套统计与路由报告流水线：
+仓库中的图表和报告使用合成数据。下列实验单独写入 Git 忽略的 `data/live/`。从 [OpenAI GSM8K](https://github.com/openai/grade-school-math) test 的 1,319 题中按种子 2026 无放回抽取 200 题，下载后核对 SHA-256。以标准解中计算标记的次数作为难度代理，≤2 步 60 题，3–4 步 101 题，≥5 步 39 题。仅发送题干，按 JSON 的 `answer` 数值精确判分。
+
+在本机设置 `GLM_API_KEY`，确认 [GLM-4.7-Flash](https://docs.bigmodel.cn/cn/guide/models/free/glm-4.7-flash) 仍免费。脚本固定模型，按零单价记录，不切换模型。三组提示词分别要求直接作答、列出计算、列式复核。属于同模型的提示词对照实验。
 
 ```bash
-export OPENAI_API_KEY="your-api-key"
-export OPENAI_BASE_URL="https://dashscope.aliyuncs.com/compatible-mode/v1"
-python scripts/run_eval.py \
-  --model qwen-plus --system-id qwen-plus-v1 \
-  --tasks data/demo/eval_tasks.jsonl \
-  --out data/live/traces.jsonl --limit 50
+python -m pip install -e ".[live]"
+python -m scripts.prepare_gsm8k
+bash scripts/run_flash.sh --limit 1
+bash scripts/run_flash.sh
+python -m src.main --traces data/live/traces.jsonl --baseline direct --cheap direct --strong steps \
+  --out data/live/report.html --save-figures data/live/figures
 ```
+
+按系统和题号续跑，修改题目或提示词后请另建输出文件或使用新系统 ID。报告按系统、类别、难度统计样本量和准确率，展示每类错误的首例。优先判断 JSON 解析、对象类型、缺字段，再检查工具、参数及答案。工具任务需要提供 `expected_tool` 和 `expected_arguments`，对照响应的 `tool` 和 `arguments`。答案错误需结合原文进一步核查原因。历史合成 Trace 只能按已有标志粗分。
+
+### 60 对盲审与留出校准
+
+```bash
+python -m scripts.run_judge prepare --candidate steps --baseline direct --n 60
+python -m scripts.run_judge judge
+# 人工独立填写 review.jsonl 后执行
+python -m scripts.run_judge audit
+```
+
+只把 `data/live/review/review.jsonl` 交给标注员。逐题将 `human_winner` 填为 `"A"`、`"B"` 或 `"tie"`，依次看数值正确性、JSON 合规、计算过程可靠性，不按篇幅打分。不要改其他字段。映射单独保存。裁判交换 A/B 调用两次，换回原身份后统计三分类翻转率，翻转也可能来自采样波动。裁判与被评系统同源，可能有自偏好。
+
+κ 和校准使用首次裁判的候选胜出标签，平局计为未胜。随机样本前半估计灵敏度和特异度，后半比较原始、校准、人工胜率。校准集缺少任一类或两率之和 ≤1.05 时不报校准值。将 `--audit-summary data/live/review/summary.json` 加到上述报告命令即可展示留出结果。演示报告的同样本校准仅展示公式，不能证明泛化改善。
+
+### 离线回归门禁
+
+```bash
+python -m scripts.check_gate --traces data/demo/traces.jsonl \
+  --baseline small-zero-shot --candidate small-schema-v2 --max-p95-ms 1000 --max-cost-1k 0.18
+```
+
+CI 使用固定种子的离线样本，不调用 API。示例阈值为候选 P95 ≤ 1000 ms、千次成本 ≤ 0.18 美元。任一超限、准确率下降且双侧精确 McNemar p < 0.05、题号重复或配对不完整都会返回非零退出码。未显著退化不能证明等效。线上版本比较需换成相同题集上的真实基线和候选 Trace，并按业务预算指定阈值。
 
 ---
 

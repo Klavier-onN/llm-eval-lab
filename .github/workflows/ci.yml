@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   eval-gate:
     runs-on: ubuntu-latest
@@ -29,6 +32,12 @@ jobs:
 
       - name: Test
         run: python -m pytest -q
+
+      - name: Check paired offline regression and budgets
+        run: >-
+          python -m scripts.check_gate --traces data/demo/traces.jsonl
+          --baseline small-zero-shot --candidate small-schema-v2
+          --max-p95-ms 1000 --max-cost-1k 0.18
 
       - name: Build evaluation report
         run: python -m src.main --out reports/report.html
